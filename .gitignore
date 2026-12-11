@@ -1,0 +1,31 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+.env
+.env.*
+
+# Experimental data
+DATA/
+data/
+results/
+analysis/
+output/
+*.csv
+*.xlsx
+*.tif
+*.tiff
+*.czi
+*.lsm
+*.mgx
+*.ply
+
+# Local settings
+config.local.json
