@@ -5,7 +5,7 @@ RUN_figure6.pyと_figure6_model.pyを同じフォルダに置いて実行して�
 
     python3 RUN_figure6.py
 
-元のPIPELINEフォルダから_general_analysis.pyと_curve_analysis.pyを読み込みます。別の環境へ移動する場合は、RUN_figure6.pyのPIPELINE_DIRとrootを変更してください。
+同じリポジトリのPIPELINEフォルダから_general_analysis.pyと_curve_analysis.pyを読み込みます。データの保存先はルートのconfig.local.jsonで設定します（ルートのREADME.md参照）。
 出力先はこの新しいスクリプトと同じフォルダのresults/<試料名>/です。元データ側の既存出力を上書きしません。
 
 これはPolko et al. (2012) Figure 6の円弧幾何を、追跡細胞のstretchに適用したモデルです。論文のFigure 6そのものを再現した値ではありません。論文の200 µm区間・細胞長フィット・細胞数補正をそのまま採用しておらず、既存解析に合わせ幅600の移動窓を用います。論文の8%の細胞数補正や最終形状へのフィットは行いません。

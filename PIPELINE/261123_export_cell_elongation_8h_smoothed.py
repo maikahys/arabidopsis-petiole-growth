@@ -42,9 +42,10 @@ import sys
 from pathlib import Path
 import numpy as np
 import pandas as pd
+from _local_paths import specimen_dir
 
-# This file resides in PIPELINE/; _general_analysis.py resides one level above.
-PROJECT_DIR = Path(__file__).resolve().parent.parent
+# Analysis modules reside in the same PIPELINE directory.
+PROJECT_DIR = Path(__file__).resolve().parent
 if str(PROJECT_DIR) not in sys.path:
     sys.path.insert(0, str(PROJECT_DIR))
 try:
@@ -57,18 +58,13 @@ except ImportError as exc:
     ) from exc
 
 # ── Paths, mirroring RUN(6).py / mgx/compute_params.py ──────────────────────────
-# To analyze another specimen, switch the 'root' AND the active filenames in
+# To analyze another specimen, switch DEFAULT_SPECIMEN AND the active filenames in
 # BEZ, COORD, DIST, SIDE, LONG, PARENTS and TAGS to the SAME specimen.
-# For a different Mac/Linux computer but the SAME specimen, change only root.
-# root = "/Users/maikahys/Academic/inshi/NAIST/出村研/data/conforcal_images/code/261115_SCRIPTS_MAIKA_02/DATA/251226-27_Test66_S2/"
-# root = "/Users/maika/demura-lab/data/confocal/code/260626_SCRIPTS_MAIKA_02/DATA/251226-27_Test66_S2/"
-# root = "/Users/maikahys/Academic/inshi/NAIST/出村研/data/conforcal_images/code/261115_SCRIPTS_MAIKA_02/DATA/251226-27_Test66_S3/"
-# root = "/Users/maika/demura-lab/data/confocal/code/260626_SCRIPTS_MAIKA_02/DATA/251226-27_Test66_S3/"
-root = "/Users/maikahys/Academic/inshi/NAIST/出村研/data/conforcal_images/code/261115_SCRIPTS_MAIKA_02/DATA/260116-17_Test69_S4/"
-# root = "/Users/maika/demura-lab/data/confocal/code/260626_SCRIPTS_MAIKA_02/DATA/260116-17_Test69_S4/"
+# For a different computer, configure data_root in config.local.json.
+DEFAULT_SPECIMEN = "260116-17_Test69_S4"
 
 # Per-timepoint inputs (four timepoints): Bezier curves + longitudinal x coords.
-# Files below are RELATIVE to 'root'. Only one specimen's entries should be active.
+# Files below are relative to the specimen directory. Keep one specimen active.
 BEZ = [
     # Test66_S2
     # "bezier/computed/1D_0935_curvature_3.bez",
@@ -169,7 +165,6 @@ PARENTS = [
 # TAGS = ["1D_0955_1D_1755", "1D_1744_2D_0105", "2D_0105_2D_0935"]  # Test66_S3
 TAGS = ["1D_0950_1D_1800", "1D_1800-2D_0130", "2D_0130-2D_0955"]  # Test69_S4
 
-DEFAULT_DATA_DIR = Path(root)
 WINDOW_UM = 600.0
 ZT_NAMES = ["ZT0–8", "ZT8–16", "ZT16–24"]
 ZT_SLUGS = ["ZT0-8", "ZT8-16", "ZT16-24"]
@@ -351,7 +346,7 @@ def export(data_dir: Path, output_dir: Path, growth_window: float, grid_step: fl
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--data-dir", type=Path, default=DEFAULT_DATA_DIR)
+    p.add_argument("--data-dir", type=Path, default=None)
     p.add_argument("--output-dir", type=Path, default=None)
     p.add_argument("--growth-window", type=float, default=WINDOW_UM,
                    help="Sliding longitudinal window width in um (default 600)")
@@ -359,6 +354,8 @@ def main():
                    help="Distance step for optional side-profile CSV (default 25 um)")
     p.add_argument("--side-min-cells", type=int, default=3)
     args = p.parse_args()
+    if args.data_dir is None:
+        args.data_dir = specimen_dir(DEFAULT_SPECIMEN)
     if args.growth_window <= 0 or args.grid_step <= 0 or args.side_min_cells <= 0:
         p.error("growth-window, grid-step and side-min-cells must be positive")
     out = args.output_dir or (args.data_dir / "analysis" / "cell_elongation_8h_RUNmatched")

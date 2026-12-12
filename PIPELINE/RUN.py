@@ -20,6 +20,7 @@ Full petiole pipeline, tying _general_analysis (per-interval geometry + measures
              compared as a correlation (R^2 + scale slope), per-cell through time, and as mgx heatmaps.
 """
 
+from _local_paths import specimen_root
 import _general_analysis as ga
 import _curve_analysis as ca
 
@@ -28,12 +29,7 @@ import matplotlib.pyplot as plt
 from scipy.ndimage import gaussian_filter1d
 
 # ── Paths, mirroring mgx/compute_params.py ───────────────────────────────────────
-# root = "/Users/maikahys/Academic/inshi/NAIST/出村研/data/conforcal_images/code/261115_SCRIPTS_MAIKA_02/DATA/251226-27_Test66_S2/"
-# root = "/Users/maika/demura-lab/data/confocal/code/260626_SCRIPTS_MAIKA_02/DATA/251226-27_Test66_S2/"
-root = "/Users/maikahys/Academic/inshi/NAIST/出村研/data/conforcal_images/code/261115_SCRIPTS_MAIKA_02/DATA/251226-27_Test66_S3/"
-# root = "/Users/maika/demura-lab/data/confocal/code/260626_SCRIPTS_MAIKA_02/DATA/251226-27_Test66_S3/"
-# root = "/Users/maikahys/Academic/inshi/NAIST/出村研/data/conforcal_images/code/261115_SCRIPTS_MAIKA_02/DATA/260116-17_Test69_S4/"
-# root = "/Users/maika/demura-lab/data/confocal/code/260626_SCRIPTS_MAIKA_02/DATA/260116-17_Test69_S4/"
+root = specimen_root("251226-27_Test66_S3")
 
 # per-timepoint inputs (4 timepoints): recomputed bezier + bezier-line-coord (x)
 bez = [root + "bezier/computed/" + b for b in (

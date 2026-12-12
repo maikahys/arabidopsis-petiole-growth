@@ -34,25 +34,20 @@ scipy, networkx, bezier) plus matplotlib for the plots.
 from __future__ import annotations
 
 import argparse
-import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from _local_paths import specimen_dir
 
 # ── Paths, mirroring RUN(6).py / mgx/compute_params.py ──────────────────────────
-# To analyze another specimen, switch the 'root' AND the active filenames in
+# To analyze another specimen, switch DEFAULT_SPECIMEN AND the active filenames in
 # BEZ, COORD, DIST, SIDE, LONG, PARENTS and TAGS to the SAME specimen.
-# For a different Mac/Linux computer but the SAME specimen, change only root.
-# root = "/Users/maikahys/Academic/inshi/NAIST/出村研/data/conforcal_images/code/261115_SCRIPTS_MAIKA_02/DATA/251226-27_Test66_S2/"
-# root = "/Users/maika/demura-lab/data/confocal/code/260626_SCRIPTS_MAIKA_02/DATA/251226-27_Test66_S2/"
-# root = "/Users/maikahys/Academic/inshi/NAIST/出村研/data/conforcal_images/code/261115_SCRIPTS_MAIKA_02/DATA/251226-27_Test66_S3/"
-# root = "/Users/maika/demura-lab/data/confocal/code/260626_SCRIPTS_MAIKA_02/DATA/251226-27_Test66_S3/"
-root = "/Users/maikahys/Academic/inshi/NAIST/出村研/data/conforcal_images/code/261115_SCRIPTS_MAIKA_02/DATA/260116-17_Test69_S4/"
-# root = "/Users/maika/demura-lab/data/confocal/code/260626_SCRIPTS_MAIKA_02/DATA/260116-17_Test69_S4/"
+# For a different computer, configure data_root in config.local.json.
+DEFAULT_SPECIMEN = "260116-17_Test69_S4"
 
 # Per-timepoint inputs (four timepoints): Bezier curves + longitudinal x coords.
-# Files below are RELATIVE to 'root'. Only one specimen's entries should be active.
+# Files below are relative to the specimen directory. Keep one specimen active.
 BEZ = [
     # Test66_S2
     # "bezier/computed/1D_0935_curvature_3.bez",
@@ -184,10 +179,8 @@ def export_curvature(data_root: Path, output_dir: Path,
     if curvature_window <= 0 or growth_window <= 0:
         raise ValueError("--curvature-window and --growth-window must be > 0")
 
-    # Look in the parent folder of PIPELINE for the ORIGINAL implementation.
-    project = Path(__file__).resolve().parent.parent
-    if str(project) not in sys.path:
-        sys.path.insert(0, str(project))
+    # Import the analysis module from this checkout.
+    project = Path(__file__).resolve().parent
     try:
         import _general_analysis as ga
     except ImportError as exc:
@@ -343,14 +336,13 @@ def plot_three_panels(frames: list[pd.DataFrame], folder: Path,
 
 
 def main() -> None:
-    project = Path(__file__).resolve().parent.parent
     parser = argparse.ArgumentParser(
         description="Standalone RUN-matched local curvature change exporter"
     )
     parser.add_argument(
         "--data-root", type=Path,
-        default=Path(root),
-        help="Specimen DATA folder (default: root selected above)",
+        default=None,
+        help="Specimen DATA folder (default: local config and DEFAULT_SPECIMEN)",
     )
     parser.add_argument(
         "--output-dir", type=Path, default=None,
@@ -368,6 +360,8 @@ def main() -> None:
     parser.add_argument("--x-axis", choices=("interval", "zt0"), default="zt0",
                         help="Plot in tracked ZT0 material frame (RUN default), or interval-start frame")
     args = parser.parse_args()
+    if args.data_root is None:
+        args.data_root = specimen_dir(DEFAULT_SPECIMEN)
     output = args.output_dir or (args.data_root / "analysis" / "local_curvature_RUNmatched_8h")
     export_curvature(args.data_root, output, args.growth_window,
                      args.curvature_window, args.hours, args.x_axis,

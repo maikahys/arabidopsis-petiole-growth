@@ -23,11 +23,12 @@ Full petiole pipeline, tying _general_analysis (per-interval geometry + measures
 from pathlib import Path
 import sys
 
-# Existing analysis modules (read only). Change this if moving the dataset/project.
-PIPELINE_DIR = Path('/Users/maika/demura-lab/data/confocal/code/260626_SCRIPTS_MAIKA_02/PIPELINE')
+# Existing analysis modules from this checkout.
+PIPELINE_DIR = Path(__file__).resolve().parent.parent / "PIPELINE"
 # Prefer this script's companion module; reuse the existing analysis modules.
 sys.path.insert(0, str(PIPELINE_DIR))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _local_paths import specimen_root
 import _general_analysis as ga
 import _curve_analysis as ca
 import _figure6_model as f6
@@ -37,9 +38,7 @@ import matplotlib.pyplot as plt
 from scipy.ndimage import gaussian_filter1d
 
 # ── Paths, mirroring mgx/compute_params.py ───────────────────────────────────────
-# root = "/Users/maika/demura-lab/data/confocal/code/260626_SCRIPTS_MAIKA_02/DATA/251226-27_Test66_S2/"
-# root = "/Users/maika/demura-lab/data/confocal/code/260626_SCRIPTS_MAIKA_02/DATA/251226-27_Test66_S3/"
-root = "/Users/maika/demura-lab/data/confocal/code/260626_SCRIPTS_MAIKA_02/DATA/260116-17_Test69_S4/"
+root = specimen_root("260116-17_Test69_S4")
 
 # per-timepoint inputs (4 timepoints): recomputed bezier + bezier-line-coord (x)
 bez = [root + "bezier/computed/" + b for b in (

@@ -1,5 +1,6 @@
 
 from pathlib import Path
+from _local_paths import get_data_root
 
 import numpy as np
 import openpyxl
@@ -13,10 +14,7 @@ import _general_analysis as ga
 # 1. Settings
 # ============================================================
 
-BASE = Path(
-    "/Users/maika/demura-lab/data/confocal/code/"
-    "260626_SCRIPTS_MAIKA_02/DATA"
-)
+BASE = get_data_root()
 
 OUTPUT = BASE / "Gradient_vs_first_Bezier_S2_S3_S4.xlsx"
 
